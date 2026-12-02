@@ -16,12 +16,34 @@ const compression = require("compression");
 
 app.use(cors());
 
-// Configuración avanzada (especificar orígenes permitidos)
+// 1. Dominios web autorizados
+const allowedOrigins = [
+  'https://www.axiompaperless.com',
+  'https://axiompaperless.com',
+  'http://localhost:3000', // Mantén este solo si haces pruebas web locales
+  'http://192.168.201.176:3000',
+];
+
+// 2. Configuración dinámica de CORS
 const corsOptions = {
-  origin: ['https://www.axiompaperless.com', 'https://axiompaperless.com'],
-  // origin: ['http://localhost:3000'], // Para desarrollo local
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: 'Content-Type,Authorization',
+  origin: (origin, callback) => {
+    // A) Permite peticiones del APK móvil (Android/iOS) y herramientas como Postman.
+    // Al ejecutarse nativamente en el dispositivo, la petición NO envía cabecera 'Origin' (!origin).
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    // B) Permite peticiones que provengan de la lista blanca de dominios web.
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    // C) Bloquea cualquier otro sitio web no autorizado.
+    return callback(new Error('Bloqueado por política de CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-access-token'],
+  credentials: true
 };
 app.use(cors(corsOptions));
 app.use(compression());

@@ -112,5 +112,13 @@ router.get(
   getDashboardById
 );
 
+///Route forms in Reports dashboard///
+router.get(
+  "/Attendance/:formsId/:CompanyId",
+  verifyToken,
+  isAutorized,
+  getDashboardById
+);
+
 
 module.exports = router;
