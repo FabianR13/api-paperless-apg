@@ -22,6 +22,7 @@ const setupValidationRoutes = require("./SetupValidation.routes.js");
 const quarantineroutes = require("./quarantine.routes.js")
 const panelsroutes = require("./panels.routes.js") 
 const ptInspectionroutes = require("./ptInspection.routes.js")
+const attendanceRoutes = require("./attendance.routes.js");
 
 router.use("/forms", formsRoutes);
 router.use("/auth", authRoutes);
@@ -44,5 +45,6 @@ router.use("/setupvalidation", setupValidationRoutes);
 router.use("/quarantine", quarantineroutes);
 router.use('/panels', panelsroutes);
 router.use('/ptinspection', ptInspectionroutes);
+router.use('/attendance', attendanceRoutes);
 
 module.exports = router;
