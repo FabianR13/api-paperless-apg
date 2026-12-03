@@ -52,7 +52,7 @@ const EHSProductoSchema = new mongoose.Schema({
     unidadesPorEnvase: { type: Number },
     tipoEnvase: {
         type: String,
-        enum: ["Caja", "Frasco", "Paquete", "Bolsa", "Rollo", "Blíster", "Otro"]
+        enum: ["Caja", "Tubo", "Gotero", "Frasco", "Paquete", "Bolsa", "Rollo", "Blíster", "Otro"]
     },
     categoria: {
         type: String,
@@ -61,7 +61,20 @@ const EHSProductoSchema = new mongoose.Schema({
     },
     viaAdministracion: {
         type: String,
-        enum: ["No aplica", "Oral", "Oftálmica", "Ótica", "Tópica / Dérmica", "Nasal", "Intramuscular", "Intravenosa", "Sublingual", "Otra / No especificada"]
+        enum: [
+            "No aplica",
+            "Oral",
+            "Oftálmica",
+            "Ótica",
+            "Tópica / Dérmica",
+            "Cutánea",
+            "Inhalación",
+            "Nasal",
+            "Intramuscular",
+            "Intravenosa",
+            "Sublingual",
+            "Otra / No especificada"
+        ]
     },
     noDescontar: { type: Boolean, default: false },
     foto: { type: String, trim: true },
