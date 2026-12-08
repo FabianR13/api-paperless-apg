@@ -29,52 +29,25 @@ const checkIn = async (req, res) => {
       return res.status(404).json({ status: "404", message: "Usuario no encontrado" });
     }
 
-    // --- VALIDACIÓN DE GEOCERCA (Múltiples Sitios) ---
-const sites = await CompanySite.find({ company: CompanyId, active: true });
+    // --- VALIDACIÓN DE GEOCERCA (Con respaldo a Ubicación Externa / Genérica) ---
+    const sites = await CompanySite.find({ company: CompanyId, active: true });
+    let matchedSite = null;
 
-let matchedSite = null;
-const siteDistances = [];
+    for (const site of sites) {
+      const [siteLon, siteLat] = site.location.coordinates;
+      const distance = getDistanceInMeters(
+        location.latitude,
+        location.longitude,
+        siteLat,
+        siteLon
+      );
 
-for (const site of sites) {
-  const [siteLon, siteLat] = site.location.coordinates;
-  const distance = getDistanceInMeters(
-    location.latitude,
-    location.longitude,
-    siteLat,
-    siteLon
-  );
-
-  const roundedDistance = Math.round(distance);
-
-  // Guardamos la distancia a cada sitio
-  siteDistances.push({
-    name: site.name,
-    distance: roundedDistance,
-    radius: site.radiusInMeters
-  });
-
-  if (distance <= site.radiusInMeters) {
-    matchedSite = site;
-    break; // Encontró la planta correspondiente dentro del radio
-  }
-}
-
-// Si existen sitios y el usuario está fuera de todos ellos
-if (sites.length > 0 && !matchedSite) {
-  // Ordenamos la lista de sitios del más cercano al más lejano
-  siteDistances.sort((a, b) => a.distance - b.distance);
-
-  // Formateamos el texto con el desglose de cada sitio
-  const distancesListText = siteDistances
-    .map(s => `• ${s.name}: a ${s.distance}m (Radio permitido: ${s.radius}m)`)
-    .join("\n");
-
-  return res.status(400).json({
-    status: "400",
-    message: `Te encuentras fuera del radio permitido para fichar.\n\nDistancia a tus sitios:\n${distancesListText}`,
-  });
-}
-// ----------------------------------------------------
+      if (distance <= site.radiusInMeters) {
+        matchedSite = site;
+        break; // Encontró la planta correspondiente dentro del radio
+      }
+    }
+    // --------------------------------------------------------------------------
 
     const activePunch = await Attendance.findOne({
       employee: user._id,
@@ -89,11 +62,13 @@ if (sites.length > 0 && !matchedSite) {
       });
     }
 
+    const defaultSiteName = "Ubicación Externa / Genérica";
+
     const newAttendance = new Attendance({
       employee: user._id,
       company: CompanyId,
       site: matchedSite ? matchedSite._id : null,
-      siteName: matchedSite ? matchedSite.name : "Ubicación Externa / Genérica",
+      siteName: matchedSite ? matchedSite.name : defaultSiteName,
       checkIn: {
         timestamp: new Date(),
         location: {
@@ -112,7 +87,7 @@ if (sites.length > 0 && !matchedSite) {
       status: "200",
       message: matchedSite
         ? `Entrada registrada exitosamente en ${matchedSite.name}`
-        : "Entrada registrada exitosamente",
+        : `Entrada registrada en ${defaultSiteName}`,
       body: newAttendance,
     });
   } catch (error) {
@@ -144,52 +119,25 @@ const checkOut = async (req, res) => {
       return res.status(404).json({ status: "404", message: "Usuario no encontrado" });
     }
 
-    // --- VALIDACIÓN DE GEOCERCA (Múltiples Sitios) ---
-const sites = await CompanySite.find({ company: CompanyId, active: true });
+    // --- VALIDACIÓN DE GEOCERCA (Con respaldo a Ubicación Externa / Genérica) ---
+    const sites = await CompanySite.find({ company: CompanyId, active: true });
+    let matchedSite = null;
 
-let matchedSite = null;
-const siteDistances = [];
+    for (const site of sites) {
+      const [siteLon, siteLat] = site.location.coordinates;
+      const distance = getDistanceInMeters(
+        location.latitude,
+        location.longitude,
+        siteLat,
+        siteLon
+      );
 
-for (const site of sites) {
-  const [siteLon, siteLat] = site.location.coordinates;
-  const distance = getDistanceInMeters(
-    location.latitude,
-    location.longitude,
-    siteLat,
-    siteLon
-  );
-
-  const roundedDistance = Math.round(distance);
-
-  // Guardamos la distancia a cada sitio
-  siteDistances.push({
-    name: site.name,
-    distance: roundedDistance,
-    radius: site.radiusInMeters
-  });
-
-  if (distance <= site.radiusInMeters) {
-    matchedSite = site;
-    break; // Encontró la planta correspondiente dentro del radio
-  }
-}
-
-// Si existen sitios y el usuario está fuera de todos ellos
-if (sites.length > 0 && !matchedSite) {
-  // Ordenamos la lista de sitios del más cercano al más lejano
-  siteDistances.sort((a, b) => a.distance - b.distance);
-
-  // Formateamos el texto con el desglose de cada sitio
-  const distancesListText = siteDistances
-    .map(s => `• ${s.name}: a ${s.distance}m (Radio permitido: ${s.radius}m)`)
-    .join("\n");
-
-  return res.status(400).json({
-    status: "400",
-    message: `Te encuentras fuera del radio permitido para fichar.\n\nDistancia a tus sitios:\n${distancesListText}`,
-  });
-}
-// ----------------------------------------------------
+      if (distance <= site.radiusInMeters) {
+        matchedSite = site;
+        break; // Encontró la planta correspondiente dentro del radio
+      }
+    }
+    // --------------------------------------------------------------------------
 
     const activePunch = await Attendance.findOne({
       employee: user._id,
@@ -204,6 +152,8 @@ if (sites.length > 0 && !matchedSite) {
       });
     }
 
+    const defaultSiteName = "Ubicación Externa / Genérica";
+
     // Estructuramos explícitamente el objeto checkOut
     const checkOutData = {
       timestamp: new Date(),
@@ -216,26 +166,25 @@ if (sites.length > 0 && !matchedSite) {
         brand: "Desconocida",
         model: "Desconocido",
         os: "Desconocido",
-        fullDescription: "No enviado"
-      }
+        fullDescription: "No enviado",
+      },
     };
 
     activePunch.checkOut = checkOutData;
     activePunch.status = "OUT";
-    
-    if (matchedSite) {
-      activePunch.siteOut = matchedSite._id;
-      activePunch.siteNameOut = matchedSite.name;
-    }
+    activePunch.siteOut = matchedSite ? matchedSite._id : null;
+    activePunch.siteNameOut = matchedSite ? matchedSite.name : defaultSiteName;
 
     // Forzamos a Mongoose a detectar la modificación en el subdocumento anidado
-    activePunch.markModified('checkOut');
+    activePunch.markModified("checkOut");
 
     await activePunch.save();
 
     return res.status(200).json({
       status: "200",
-      message: "Salida registrada exitosamente",
+      message: matchedSite
+        ? `Salida registrada exitosamente en ${matchedSite.name}`
+        : `Salida registrada en ${defaultSiteName}`,
       body: activePunch,
     });
   } catch (error) {
@@ -365,25 +314,25 @@ const getSitesByCompany = async (req, res) => {
     }
 
     // Buscamos en la colección companysites los que pertenezcan a la empresa y estén activos
-    const sites = await CompanySite.find({ 
-      company: CompanyId, 
-      active: true 
+    const sites = await CompanySite.find({
+      company: CompanyId,
+      active: true,
     })
-    .select('_id name') // Solo traemos el ID y el nombre para que el payload sea ligero
-    .sort({ name: 1 });
+      .select("_id name") // Solo traemos el ID y el nombre para que el payload sea ligero
+      .sort({ name: 1 });
 
     return res.status(200).json({
       status: "200",
       message: "Sitios obtenidos exitosamente",
       count: sites.length,
-      body: sites
+      body: sites,
     });
   } catch (error) {
     console.error("Error en getSitesByCompany:", error);
     return res.status(500).json({
       status: "error",
       message: "Error al obtener los sitios de la compañía",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -463,5 +412,5 @@ module.exports = {
   getAttendancesByCompany,
   getAttendancesByDateRange,
   getSitesByCompany,
-  getAdminAttendanceReport
+  getAdminAttendanceReport,
 };
