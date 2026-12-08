@@ -1,5 +1,5 @@
 const { Router } = require("express");
-const { isAdmin, isAutorized, verifyToken } = require("../middlewares/auth.Jwt");
+const { isAdmin, isAutorized, verifyToken, isModerator } = require("../middlewares/auth.Jwt");
 const {
     createNewLaptop,
     getAllLaptops,
@@ -385,6 +385,7 @@ router.put(
     "/saveSignature/:signatureDocId/:CompanyId",
     verifyToken,
     isAutorized,
+    isModerator,
     uploadITSignature,
     saveSignature
 );

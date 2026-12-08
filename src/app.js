@@ -21,6 +21,7 @@ const allowedOrigins = [
   'https://www.axiompaperless.com',
   'https://axiompaperless.com',
   'http://localhost:3000', // Mantén este solo si haces pruebas web locales
+  'http://localhost:5173',
   'http://192.168.201.176:3000',
 ];
 
