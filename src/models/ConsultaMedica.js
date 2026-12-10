@@ -9,6 +9,9 @@ const InsumoSchema = new mongoose.Schema(
         quantityBase: { type: Number, default: 0 },   // cantidad en unidad base del producto
         descontado: { type: Boolean, default: true }, // false si el producto es noDescontar
         indication: { type: String, default: "" },
+        lote: { type: String, default: "" },
+        ubicacion: { type: mongoose.Schema.Types.ObjectId, ref: "EHSUbicacion" },
+        fechaCaducidad: { type: Date },
     },
     { _id: false }
 );

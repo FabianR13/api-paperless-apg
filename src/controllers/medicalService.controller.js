@@ -135,6 +135,24 @@ const crearConsulta = async (req, res) => {
 
       const cantidadBase = aUnidadBase(producto, cantidad, item.uom);
 
+      // Si eligieron lote/ubicación se descuenta de esa existencia; si no, FEFO automático
+      const elegida = item.existenciaId ? producto.existencias.id(item.existenciaId) : null;
+
+      if (item.existenciaId && !producto.noDescontar) {
+        if (!elegida) {
+          return res.status(400).json({
+            status: "error",
+            message: `El lote elegido de "${producto.descripcion}" ya no existe o se agotó. Vuelve a seleccionarlo.`
+          });
+        }
+        if (elegida.fechaCaducidad && new Date(elegida.fechaCaducidad) < new Date()) {
+          return res.status(400).json({
+            status: "error",
+            message: `El lote ${elegida.lote || "(sin lote)"} de "${producto.descripcion}" está caducado`
+          });
+        }
+      }
+
       consulta.insumos.push({
         productId: producto._id,
         name: producto.descripcion,
@@ -143,13 +161,17 @@ const crearConsulta = async (req, res) => {
         quantityBase: cantidadBase,
         descontado: !producto.noDescontar,
         indication: item.indication || "",
-
+        lote: elegida?.lote || "",
+        ubicacion: elegida?.ubicacion || undefined,
+        fechaCaducidad: elegida?.fechaCaducidad || undefined,
       });
 
       if (producto.noDescontar) continue;
 
+      const fuentes = elegida ? [elegida] : existenciasDisponibles(producto);
+
       let pendiente = cantidadBase;
-      for (const ex of existenciasDisponibles(producto)) {
+      for (const ex of fuentes) {
         if (pendiente <= 0) break;
         const tomar = Math.min(ex.cantidad, pendiente);
         ex.cantidad -= tomar;
@@ -173,7 +195,7 @@ const crearConsulta = async (req, res) => {
       if (pendiente > 0) {
         return res.status(400).json({
           status: "error",
-          message: `Stock insuficiente de "${producto.descripcion}" (faltan ${pendiente} ${producto.unidad})`
+          message: `Stock insuficiente de "${producto.descripcion}"${elegida ? ` en el lote ${elegida.lote || "(sin lote)"}` : ""} (faltan ${pendiente} ${producto.unidad})`
         });
       }
       tocados.add(key);
