@@ -326,7 +326,7 @@ const signIn = async (req, res) => {
     AccessPanelsM: [46],
     //Roles EHS 
     EHSManager: [47],
-     //Roles PT Inspection
+    //Roles PT Inspection
     PTInspectionR: [48],
     PTQuality: [49],
     PTWarehouse: [50],
@@ -1029,15 +1029,18 @@ const requestEmailChange = async (req, res) => {
 
     // 4. Enviar código al NUEVO correo
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: "smtp.office365.com",
+      port: 587,
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
+        user: process.env.MAIL_AUTH_USER,
+        pass: process.env.MAIL_AUTH_PASS,
+      },
+      secureConnection: false,
+      tls: { ciphers: "SSLv3" },
     });
 
     const mailOptions = {
-      from: `"Paperless" <${process.env.EMAIL_USER}>`,
+      from: `"Paperless" <${process.env.MAIL_AUTH_USER}>`,
       to: newEmail,
       subject: "Código de verificación para cambio de correo",
       html: `
