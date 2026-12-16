@@ -1012,6 +1012,8 @@ const requestEmailChange = async (req, res) => {
     // 1. Validar que el usuario existe y coincide el correo actual
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "Usuario no encontrado." });
+    const { newEmail } = req.body;
+
 
     // 2. Verificar que el NUEVO correo no esté en uso por nadie más
     const emailExists = await User.findOne({ email: newEmail });
