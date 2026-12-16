@@ -11,7 +11,13 @@ const SeguimientoMedicoGeneralSchema = new mongoose.Schema(
     nextCheckupDate: { type: Date, default: null },
     restrictions: { type: String, default: "" },
     notes: { type: String, default: "" },
-
+    documents: [
+      {
+        fileName: { type: String, required: true },
+        originalName: { type: String, default: "" },
+        uploadedAt: { type: Date, default: Date.now },
+      },
+    ],
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }
