@@ -93,7 +93,7 @@ router.delete("/cronicos/registro/:id",
     deleteCronicoDegenerativo
 );
 // 1. Subir archivos
-router.put("/cronicos/registro/:id/documentos",
+router.put("/cronicos/:CompanyId/registro/:id/documentos",
     verifyToken,
     isAutorized,
     isEHS,
@@ -101,7 +101,7 @@ router.put("/cronicos/registro/:id/documentos",
     uploadCronicoDocs
 );
 // 2. Eliminar archivo
-router.delete("/cronicos/registro/:id/documentos/:docId",
+router.delete("/cronicos/:CompanyId/registro/:id/documentos/:docId",
     verifyToken,
     isAutorized,
     isEHS,
@@ -140,14 +140,14 @@ router.delete("/seguimiento/registro/:id",
     deleteSeguimientoGeneral
 );
 // Documentos: Seguimiento general
-router.put("/seguimiento/registro/:id/documentos",
+router.put("/seguimiento/:CompanyId/registro/:id/documentos",
     verifyToken,
     isAutorized,
     isEHS,
     uploadMedicalFiles,
     seguimientoDocs.upload
 );
-router.delete("/seguimiento/registro/:id/documentos/:docId",
+router.delete("/seguimiento/:CompanyId/registro/:id/documentos/:docId",
     verifyToken,
     isAutorized,
     isEHS,
@@ -180,14 +180,14 @@ router.delete("/lactantes/registro/:id",
     deleteLactante
 );
 // Documentos: Lactancia
-router.put("/lactantes/registro/:id/documentos",
+router.put("/lactantes/:CompanyId/registro/:id/documentos",
     verifyToken,
     isAutorized,
     isEHS,
     uploadMedicalFiles,
     lactanteDocs.upload
 );
-router.delete("/lactantes/registro/:id/documentos/:docId",
+router.delete("/lactantes/:CompanyId/registro/:id/documentos/:docId",
     verifyToken,
     isAutorized,
     isEHS,
@@ -220,14 +220,14 @@ router.delete("/prenatales/registro/:id",
     deletePrenatal
 );
 // Documentos: Prenatal
-router.put("/prenatales/registro/:id/documentos",
+router.put("/prenatales/:CompanyId/registro/:id/documentos",
     verifyToken,
     isAutorized,
     isEHS,
     uploadMedicalFiles,
     prenatalDocs.upload
 );
-router.delete("/prenatales/registro/:id/documentos/:docId",
+router.delete("/prenatales/:CompanyId/registro/:id/documentos/:docId",
     verifyToken,
     isAutorized,
     isEHS,
