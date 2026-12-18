@@ -1,12 +1,12 @@
 const { Router } = require("express");
 const {
     crearConsulta, getConsultas,
-    getExpediente, guardarExpediente, getAllExpedientes, uploadExpedienteDocs, deleteExpedienteDoc,
+    getExpediente, guardarExpediente, getAllExpedientes, uploadExpedienteDocs, deleteExpedienteDoc, getExpedienteDocUrl,
     crearCronicoDegenerativo, getCronicoDegenerativo, updateCronicoDegenerativo, deleteCronicoDegenerativo, getDetectadosCronicos, uploadCronicoDocs, deleteCronicoDoc,
     crearSeguimientoGeneral, getSeguimientoGeneral, getDetectadosSeguimiento, updateSeguimientoGeneral, deleteSeguimientoGeneral,
     crearLactante, getLactantes, updateLactante, deleteLactante,
     crearPrenatal, getPrenatales, updatePrenatal, deletePrenatal, getAlertasCitas,
-    seguimientoDocs, lactanteDocs, prenatalDocs
+    seguimientoDocs, lactanteDocs, prenatalDocs, cronicoDocs
 } = require("../controllers/medicalService.controller");
 
 const { verifyToken, isAutorized, isEHS } = require("../middlewares/auth.Jwt");
@@ -60,6 +60,10 @@ router.delete("/expediente/:CompanyId/:employeeId/documentos/:docId",
     isEHS,
     deleteExpedienteDoc
 );
+router.get("/expediente/:CompanyId/:employeeId/documentos/:docId/url",
+    verifyToken, isAutorized, isEHS,
+    getExpedienteDocUrl
+);
 
 // Crónico Degenerativo
 router.post("/cronicos/:CompanyId",
@@ -80,13 +84,13 @@ router.get("/cronicos/:CompanyId/detectados",
     isEHS,
     getDetectadosCronicos
 );
-router.put("/cronicos/registro/:id",
+router.put("/cronicos/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
     updateCronicoDegenerativo
 );
-router.delete("/cronicos/registro/:id",
+router.delete("/cronicos/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
@@ -107,7 +111,10 @@ router.delete("/cronicos/:CompanyId/registro/:id/documentos/:docId",
     isEHS,
     deleteCronicoDoc
 );
-
+router.get("/cronicos/:CompanyId/registro/:id/documentos/:docId/url",
+    verifyToken, isAutorized, isEHS,
+    cronicoDocs.getUrl
+);
 // Seguimiento Médico General
 router.post("/seguimiento/:CompanyId",
     verifyToken,
@@ -127,13 +134,13 @@ router.get("/seguimiento/:CompanyId/detectados",
     isEHS,
     getDetectadosSeguimiento
 );
-router.put("/seguimiento/registro/:id",
+router.put("/seguimiento/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
     updateSeguimientoGeneral
 );
-router.delete("/seguimiento/registro/:id",
+router.delete("/seguimiento/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
@@ -153,7 +160,10 @@ router.delete("/seguimiento/:CompanyId/registro/:id/documentos/:docId",
     isEHS,
     seguimientoDocs.remove
 );
-
+router.get("/seguimiento/:CompanyId/registro/:id/documentos/:docId/url",
+    verifyToken, isAutorized, isEHS,
+    seguimientoDocs.getUrl
+);
 // Personal Lactante
 router.post("/lactantes/:CompanyId",
     verifyToken,
@@ -167,13 +177,13 @@ router.get("/lactantes/:CompanyId",
     isEHS,
     getLactantes
 );
-router.put("/lactantes/registro/:id",
+router.put("/lactantes/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
     updateLactante
 );
-router.delete("/lactantes/registro/:id",
+router.delete("/lactantes/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
@@ -193,7 +203,10 @@ router.delete("/lactantes/:CompanyId/registro/:id/documentos/:docId",
     isEHS,
     lactanteDocs.remove
 );
-
+router.get("/lactantes/:CompanyId/registro/:id/documentos/:docId/url",
+    verifyToken, isAutorized, isEHS,
+    lactanteDocs.getUrl
+);
 // Control Prenatal
 router.post("/prenatales/:CompanyId",
     verifyToken,
@@ -207,13 +220,13 @@ router.get("/prenatales/:CompanyId",
     isEHS,
     getPrenatales
 );
-router.put("/prenatales/registro/:id",
+router.put("/prenatales/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
     updatePrenatal
 );
-router.delete("/prenatales/registro/:id",
+router.delete("/prenatales/:CompanyId/registro/:id",
     verifyToken,
     isAutorized,
     isEHS,
@@ -233,7 +246,10 @@ router.delete("/prenatales/:CompanyId/registro/:id/documentos/:docId",
     isEHS,
     prenatalDocs.remove
 );
-
+router.get("/prenatales/:CompanyId/registro/:id/documentos/:docId/url",
+    verifyToken, isAutorized, isEHS,
+    prenatalDocs.getUrl
+);
 // Alertas
 router.get("/alertas/:CompanyId",
     verifyToken,

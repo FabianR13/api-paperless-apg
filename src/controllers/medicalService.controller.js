@@ -9,7 +9,8 @@ const CronicoDegenerativo = require("../models/CronicoDegenerativo");
 const SeguimientoMedicoGeneral = require("../models/SeguimientoMedicoGeneral");
 const PersonalLactante = require("../models/PersonalLactante");
 const ControlPrenatal = require("../models/ControlPrenatal");
-const { S3Client, DeleteObjectCommand } = require("@aws-sdk/client-s3");
+const { S3Client, DeleteObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+const {getSignedUrl} = require("@aws-sdk/s3-request-presigner")
 
 const s3 = new S3Client({
   region: process.env.S3_BUCKET_REGION,
@@ -793,12 +794,31 @@ const buildDocHandlers = (Model) => ({
       console.error("Error al eliminar documento:", error);
       res.status(500).json({ status: "error", message: error.message });
     }
-  }
+  },
+  getUrl: async (req, res) => {
+    try {
+      const { id, docId, CompanyId } = req.params;
+      const registro = await Model.findOne({ _id: id, company: CompanyId });
+      const doc = registro?.documents.id(docId);
+      if (!doc) return res.status(404).json({ status: "error", message: "Documento no encontrado" });
+
+      const url = await getSignedUrl(s3, new GetObjectCommand({
+        Bucket: process.env.S3_BUCKET_NAME,
+        Key: MEDICAL_DOCS_FOLDER + doc.fileName,
+      }), { expiresIn: 300 });
+
+      res.json({ status: "success", data: { url } });
+    } catch (error) {
+      console.error("Error al abrir documento:", error);
+      res.status(500).json({ status: "error", message: error.message });
+    }
+  },
 });
 
 const seguimientoDocs = buildDocHandlers(SeguimientoMedicoGeneral);
 const lactanteDocs = buildDocHandlers(PersonalLactante);
 const prenatalDocs = buildDocHandlers(ControlPrenatal);
+const cronicoDocs = buildDocHandlers(CronicoDegenerativo);
 
 // ---------- EXPEDIENTE: subir documentos (crea el expediente si no existe) ----------
 const uploadExpedienteDocs = async (req, res) => {
@@ -853,6 +873,24 @@ const deleteExpedienteDoc = async (req, res) => {
     res.status(200).json({ status: "success", data: expediente });
   } catch (error) {
     console.error("Error en deleteExpedienteDoc:", error);
+    res.status(500).json({ status: "error", message: error.message });
+  }
+};
+const getExpedienteDocUrl = async (req, res) => {
+  try {
+    const { CompanyId, employeeId, docId } = req.params;
+    const expediente = await ExpedienteMedico.findOne({ company: CompanyId, employeeId });
+    const doc = expediente?.documents.id(docId);
+    if (!doc) return res.status(404).json({ status: "error", message: "Documento no encontrado" });
+
+    const url = await getSignedUrl(s3, new GetObjectCommand({
+      Bucket: process.env.S3_BUCKET_NAME,
+      Key: MEDICAL_DOCS_FOLDER + doc.fileName,
+    }), { expiresIn: 300 });
+
+    res.json({ status: "success", data: { url } });
+  } catch (error) {
+    console.error("Error al abrir documento del expediente:", error);
     res.status(500).json({ status: "error", message: error.message });
   }
 };
@@ -929,7 +967,7 @@ module.exports = {
   crearSeguimientoGeneral, getSeguimientoGeneral, getDetectadosSeguimiento, updateSeguimientoGeneral, deleteSeguimientoGeneral,
   crearLactante, getLactantes, updateLactante, deleteLactante,
   crearPrenatal, getPrenatales, updatePrenatal, deletePrenatal,
-  uploadExpedienteDocs, deleteExpedienteDoc,
+  uploadExpedienteDocs, deleteExpedienteDoc, getExpedienteDocUrl,
   getAlertasCitas,
-  seguimientoDocs, lactanteDocs, prenatalDocs
+  seguimientoDocs, lactanteDocs, prenatalDocs, cronicoDocs
 };
